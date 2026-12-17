@@ -1,14 +1,17 @@
-# Map Guess India
+# Where Am I
 
-**Play it: https://rithviksighakolli.github.io/map-guess-india/**
+**Play it: https://rithviksighakolli.github.io/where-am-i/**
 
-One mystery Indian city a day. Six guesses. Each wrong guess tells you how far away you are and which way to go, and unlocks an easier clue.
+Two mystery places a day: one in India, one anywhere in the world. Six guesses each. Every wrong guess tells you how far away you are and which way to go, and unlocks an easier clue.
 
-- **Daily city:** the same for everyone, changing at midnight in India
-- **Six clues:** hardest first, including the city's outline
-- **163 cities to guess from:** old names such as Bangalore and Calcutta work too
-- **Past cities, unlimited practice,** and challenge links for a friend
+- **India:** guess the city, from a list of 163
+- **World:** guess the country (195) or the famous landmark (132); the question says which
+- **The same puzzle for everyone,** changing at midnight in India
+- **Six clues,** hardest first, including an outline of most cities and countries
+- **Other names work too,** such as Bangalore, Turkey or Ayers Rock
+- **Past puzzles, unlimited practice,** and challenge links for a friend
 - **Friends' leaderboard:** join from an invite link, no sign-up
+- **Light and dark mode,** following your device until you choose
 - **Works on any phone or computer:** installable, and playable offline
 
 ## Run it
@@ -24,13 +27,14 @@ npm run build   # production build in dist/
 
 ## How it fits together
 
-Static files do everything except the leaderboard. Each browser works out today's city from the date, checks guesses and saves progress itself.
+Static files do everything except the leaderboard. Each browser works out today's puzzles from the date, checks guesses and saves progress itself.
 
 ```
 src/
-  app/         page shell, routes, today's puzzle number
-  domain/      game rules as plain functions, with no React or browser storage
-  data/        cities, puzzles, outlines, map of India
+  app/         page shell, routes, India/World and light/dark switches, practice
+  domain/      game rules as plain functions, with no React or browser storage;
+               modes.ts holds everything that differs between India and World
+  data/        places, puzzles, outlines and map, in india/ and world/
   features/    one folder per feature: game, map, results, stats, past, challenge,
                leaderboard, install, help
   services/    browser storage and leaderboard connection
@@ -42,7 +46,13 @@ tests/
 
 ## Add a puzzle
 
-Append an entry to the end of `src/data/puzzles.json`: five clues, hardest first, and a fact. The order of that file is the schedule. Then run `python3 scripts/fetch-outlines.py` to get its outline. If there isn't a suitable one, write a sixth clue instead. `npm test` checks that every puzzle is complete and that no clue gives away the name.
+Append an entry to the end of `src/data/india/puzzles.json` or `src/data/world/puzzles.json`: five clues, hardest first, and a fact. The order of each file is its schedule. Then get its outline:
+
+- **Indian city:** `python3 scripts/india-outlines.py`
+- **Country:** `python3 scripts/world-countries.py <map file>`; the script says where to download the map
+- **Landmark, or no suitable outline:** write a sixth clue instead
+
+`npm test` checks that every puzzle is complete and that no clue gives away the name.
 
 ## Turn on the online leaderboard
 
@@ -67,4 +77,8 @@ Free Supabase projects pause after a week without use, so `keep-leaderboard-awak
 
 - City outlines © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL
 - City coordinates from [GeoNames](https://www.geonames.org), CC BY 4.0
+- Landmark locations from [Wikidata](https://www.wikidata.org), CC0
+- World map from [Natural Earth](https://www.naturalearthdata.com), public domain, in its edition that draws borders as India does
 - Map of India from [DataMeet](https://github.com/datameet/maps/tree/master/Country), public domain, following the Survey of India boundary
+
+Countries are the 193 UN members and the two observer states. Two puzzles, Leh and Morocco, have an extra written clue instead of an outline because their boundaries are disputed.

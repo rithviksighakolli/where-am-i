@@ -1,5 +1,11 @@
+import type { ModeId } from '../domain/types'
+
 /** localStorage that never throws: private tabs and full storage simply mean nothing is saved. */
+// From the game's first name, Map Guess India. Changing it would lose everyone's progress.
 const PREFIX = 'mgi:'
+
+/** India came first, so its keys have no mode in them. */
+export const modeKey = (mode: ModeId, key: string) => (mode === 'india' ? key : `${mode}:${key}`)
 
 export function load<T>(key: string, fallback: T): T {
   try {

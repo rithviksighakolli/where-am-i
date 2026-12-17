@@ -16,8 +16,8 @@ const call = async <T>(fn: string, ...args: unknown[]): Promise<T> => {
   const { rows } = await db.query<{ r: T }>(`select public.${fn}(${marks}) as r`, args)
   return rows[0]!.r
 }
-const submit = (m: Member, puzzle: number, guesses: number | null) =>
-  call('submit_score', m.playerId, m.secret, puzzle, guesses)
+const submit = (m: Member, puzzle: number, guesses: number | null, mode = 'india') =>
+  call('submit_score', m.playerId, m.secret, mode, puzzle, guesses)
 
 beforeAll(async () => {
   await db.exec('create role anon; create role authenticated;')
@@ -37,12 +37,22 @@ describe('leaderboard database', () => {
     await submit(asha, today, 1) // ignored: the first result counts
     await submit(ravi, today, null)
 
-    const rows = await call<object[]>('get_leaderboard', ravi.playerId, ravi.secret)
+    const rows = await call<object[]>('get_leaderboard', ravi.playerId, ravi.secret, 'india')
     expect(rows).toEqual([
       { nickname: 'Asha', week: 3, isMe: false, today: 4 },
       { nickname: 'Meera', week: 0, isMe: false },
       { nickname: 'Ravi', week: 0, isMe: true, today: null },
     ])
+  })
+
+  it('keeps India and World scores apart', async () => {
+    const m = await call<Member>('create_group', 'Asha')
+    await submit(m, puzzleNumber(), 2)
+    await submit(m, puzzleNumber(), 6, 'world')
+    const board = (mode: string) => call('get_leaderboard', m.playerId, m.secret, mode)
+    expect(await board('india')).toEqual([{ nickname: 'Asha', week: 5, isMe: true, today: 2 }])
+    expect(await board('world')).toEqual([{ nickname: 'Asha', week: 1, isMe: true, today: 6 }])
+    await expect(submit(m, puzzleNumber(), 1, 'mars')).rejects.toThrow()
   })
 
   it('rejects bad input', async () => {

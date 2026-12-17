@@ -1,11 +1,11 @@
-"""Simplify DataMeet's public-domain India outline -> src/data/india.json
+"""Simplify DataMeet's public-domain India outline -> src/data/india/map.json
 
-Usage: python3 scripts/build-map.py path/to/india-composite.geojson
+Usage: python3 scripts/india-map.py path/to/india-composite.geojson
 Source: https://github.com/datameet/maps/blob/master/Country/india-composite.geojson (CC0)
 """
 import json, pathlib, sys
 
-OUT = pathlib.Path(__file__).parent.parent / "src/data/india.json"
+OUT = pathlib.Path(__file__).parent.parent / "src/data/india/map.json"
 TOLERANCE, MIN_AREA = 0.035, 0.004  # degrees, square degrees
 
 

@@ -1,7 +1,7 @@
-import { PUZZLES } from './cities'
+import type { Mode } from './modes'
 import type { Puzzle } from './types'
 
-/** Puzzle #1. Keep in step with `current_puzzle()` in supabase/migrations. */
+/** Puzzle #1, in both modes. Keep in step with `current_puzzle()` in supabase/migrations. */
 const LAUNCH = Date.UTC(2026, 11, 17)
 const DAY_MS = 86_400_000
 const IST_OFFSET_MS = 5.5 * 3_600_000
@@ -11,9 +11,9 @@ export function puzzleNumber(now = Date.now()): number {
   return Math.max(1, Math.floor((now + IST_OFFSET_MS - LAUNCH) / DAY_MS) + 1)
 }
 
-/** The schedule is the order of puzzles.json, repeating once it runs out. Append new puzzles at the end. */
-export function dailyPuzzle(number: number): Puzzle {
-  return PUZZLES[(number - 1) % PUZZLES.length]!
+/** The schedule repeats once it runs out. */
+export function dailyPuzzle(mode: Mode, number: number): Puzzle {
+  return mode.puzzles[(number - 1) % mode.puzzles.length]!
 }
 
 /** Calendar day of a puzzle, such as "17 December". */
@@ -25,10 +25,10 @@ export function puzzleDate(number: number): string {
   })
 }
 
-/** Cities for practice: anything not coming up as a daily city within the next month. */
-export function practicePool(today: number): Puzzle[] {
-  const soon = new Set(Array.from({ length: Math.min(30, PUZZLES.length / 2) }, (_, i) => dailyPuzzle(today + i)))
-  return PUZZLES.filter((p) => !soon.has(p))
+/** Puzzles for practice: anything not coming up as a daily one within the next month. */
+export function practicePool(mode: Mode, today: number): Puzzle[] {
+  const soon = new Set(Array.from({ length: Math.min(30, mode.puzzles.length / 2) }, (_, i) => dailyPuzzle(mode, today + i)))
+  return mode.puzzles.filter((p) => !soon.has(p))
 }
 
 export function msUntilNextPuzzle(now = Date.now()): number {

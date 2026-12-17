@@ -20,9 +20,10 @@ create unique index players_nickname on public.players (group_code, lower(nickna
 
 create table public.scores (
   player_id uuid not null references public.players on delete cascade,
+  mode      text not null check (mode in ('india', 'world')),
   puzzle    int  not null,
-  guesses   int  check (guesses between 1 and 6),  -- null: city not found
-  primary key (player_id, puzzle)
+  guesses   int  check (guesses between 1 and 6),  -- null: not found
+  primary key (player_id, mode, puzzle)
 );
 
 alter table public.groups  enable row level security;
@@ -30,7 +31,7 @@ alter table public.players enable row level security;
 alter table public.scores  enable row level security;
 revoke all on public.groups, public.players, public.scores from anon, authenticated;
 
--- Today's puzzle number in India. Keep in step with LAUNCH in src/domain/daily.ts.
+-- Today's puzzle number in India, the same in both modes. Keep in step with LAUNCH in src/domain/daily.ts.
 create function public.current_puzzle() returns int
 language sql stable set search_path = '' as $$
   select greatest(1, (now() at time zone 'Asia/Kolkata')::date - date '2026-12-17' + 1);
@@ -75,7 +76,7 @@ begin
 end $$;
 
 -- First result counts. Yesterday is allowed for games finished around midnight or offline.
-create function public.submit_score(p_player uuid, p_secret uuid, p_puzzle int, p_guesses int) returns void
+create function public.submit_score(p_player uuid, p_secret uuid, p_mode text, p_puzzle int, p_guesses int) returns void
 language plpgsql security definer set search_path = '' as $$
 begin
   if not exists (select 1 from public.players where id = p_player and secret = p_secret) then
@@ -84,10 +85,10 @@ begin
   if p_puzzle is null or p_puzzle not between public.current_puzzle() - 1 and public.current_puzzle() then
     raise exception 'wrong_day';
   end if;
-  insert into public.scores values (p_player, p_puzzle, p_guesses) on conflict do nothing;
+  insert into public.scores (player_id, mode, puzzle, guesses) values (p_player, p_mode, p_puzzle, p_guesses) on conflict do nothing;
 end $$;
 
-create function public.get_leaderboard(p_player uuid, p_secret uuid) returns json
+create function public.get_leaderboard(p_player uuid, p_secret uuid, p_mode text) returns json
 language plpgsql stable security definer set search_path = '' as $$
 declare
   v_code  text;
@@ -106,7 +107,7 @@ begin
              max(s.guesses) filter (where s.puzzle = v_today) as today,
              coalesce(bool_or(s.puzzle = v_today), false) as played
       from public.players p
-      left join public.scores s on s.player_id = p.id and s.puzzle between v_today - 6 and v_today
+      left join public.scores s on s.player_id = p.id and s.mode = p_mode and s.puzzle between v_today - 6 and v_today
       where p.group_code = v_code
       group by p.id
     ) r

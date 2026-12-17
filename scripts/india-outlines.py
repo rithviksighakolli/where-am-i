@@ -1,11 +1,11 @@
-"""Fetch city boundaries from OpenStreetMap (Nominatim) -> src/data/outlines.json
+"""Fetch city boundaries from OpenStreetMap (Nominatim) -> src/data/india/outlines.json
 
-Usage: python3 scripts/fetch-outlines.py   (fetches only the puzzles that have no outline yet)
+Usage: python3 scripts/india-outlines.py   (fetches only the puzzles that have no outline yet)
 Data: (c) OpenStreetMap contributors, ODbL. One request every 1.5 s, as the usage policy asks.
 """
 import json, math, pathlib, subprocess, sys, time, urllib.parse
 
-DATA = pathlib.Path(__file__).parent.parent / "src/data"
+DATA = pathlib.Path(__file__).parent.parent / "src/data/india"
 OUT = DATA / "outlines.json"
 
 # Cities whose district has a different name, or whose own boundary is unusable.
@@ -71,7 +71,7 @@ result = json.loads(OUT.read_text()) if OUT.exists() else {}
 for city in puzzles:
     if city in result:
         continue  # Delete an entry from outlines.json to fetch it again.
-    name, state = cities[city]["name"], cities[city]["state"]
+    name, state = cities[city]["name"], cities[city]["region"]
     query = f"{name}, {state}"
     options = candidates(query) + candidates(f"{name} Municipal Corporation, {state}")
     print(city, [(o["id"], o["type"], o["name"], o["km2"], len(o["ring"])) for o in options], flush=True)
@@ -83,7 +83,7 @@ for city in puzzles:
     pick = (sized or district or [None])[0]
     if pick:
         result[city] = {"kind": "city" if sized else "district",
-                        "ring": compact(pick["ring"])}
+                        "rings": [compact(pick["ring"])]}
 
 OUT.write_text(json.dumps(result, separators=(",", ":"), ensure_ascii=False) + "\n")
 print("Missing:", [c for c in puzzles if c not in result] or "none")

@@ -3,14 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Map Guess India</title>
-    <meta name="description" content="A daily puzzle: guess the Indian city from clues, distance and direction." />
+    <title>Where Am I</title>
+    <meta name="description" content="A daily puzzle: guess the Indian city, country or famous landmark from clues, distance and direction." />
     <meta name="theme-color" content="#ffc91f" />
-    <meta property="og:title" content="Map Guess India" />
-    <meta property="og:description" content="One mystery Indian city a day. Six guesses." />
+    <meta property="og:title" content="Where Am I" />
+    <meta property="og:description" content="One mystery place in India and one around the world, every day. Six guesses." />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <meta name="apple-mobile-web-app-title" content="Map Guess" />
+    <meta name="apple-mobile-web-app-title" content="Where Am I" />
+    <script>
+      // Applies a chosen theme before the first paint. See ThemeButton.tsx.
+      try {
+        const theme = JSON.parse(localStorage.getItem('mgi:theme'))
+        if (theme) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

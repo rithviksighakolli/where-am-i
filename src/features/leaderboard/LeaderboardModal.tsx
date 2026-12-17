@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Modal } from '../../components/Modal'
 import { ShareButton } from '../../components/ShareButton'
 import { inviteUrl } from '../../domain/challenge'
-import { getMembership, isOnline, leaderboard, type Membership, type Row, type Score } from '../../services/leaderboard'
+import type { Mode } from '../../domain/modes'
+import type { DayResult } from '../../domain/stats'
+import { getMembership, isOnline, leaderboard, type Membership, type Row } from '../../services/leaderboard'
 import { remove, save } from '../../services/storage'
 
 function JoinForm({ invite, onJoined }: { invite?: string; onJoined: (m: Membership) => void }) {
@@ -72,7 +74,14 @@ function JoinForm({ invite, onJoined }: { invite?: string; onJoined: (m: Members
 
 const todayText = (today: Row['today']) => (today === undefined ? 'Not yet' : today === null ? 'X/6' : `${today}/6`)
 
-function Board({ member, todayScore, onLeave }: { member: Membership; todayScore?: Score; onLeave: () => void }) {
+interface BoardProps {
+  member: Membership
+  mode: Mode
+  todayScore?: DayResult
+  onLeave: () => void
+}
+
+function Board({ member, mode, todayScore, onLeave }: BoardProps) {
   const [rows, setRows] = useState<Row[] | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -84,8 +93,8 @@ function Board({ member, todayScore, onLeave }: { member: Membership; todayScore
       setError('')
       try {
         // Sending again is harmless: only the first result for a day counts.
-        if (puzzle !== undefined && guesses !== undefined) await leaderboard.submit(member, { puzzle, guesses })
-        const next = await leaderboard.rows(member)
+        if (puzzle !== undefined && guesses !== undefined) await leaderboard.submit(member, { mode: mode.id, puzzle, guesses })
+        const next = await leaderboard.rows(member, mode.id)
         if (!stale) setRows(next)
       } catch (e) {
         if (!stale) setError((e as Error).message)
@@ -95,7 +104,7 @@ function Board({ member, todayScore, onLeave }: { member: Membership; todayScore
     return () => {
       stale = true
     }
-  }, [member, puzzle, guesses, attempt])
+  }, [member, mode.id, puzzle, guesses, attempt])
 
   return (
     <div className="space-y-4">
@@ -107,7 +116,7 @@ function Board({ member, todayScore, onLeave }: { member: Membership; todayScore
           <ShareButton
             className="btn bg-tar text-white"
             label="Invite"
-            text={`Join my Map Guess India group ${member.code}\n${inviteUrl(member.code)}`}
+            text={`Join my Where Am I group ${member.code}\n${inviteUrl(member.code)}`}
           />
         </div>
       ) : (
@@ -147,7 +156,7 @@ function Board({ member, todayScore, onLeave }: { member: Membership; todayScore
           </tbody>
         </table>
       )}
-      <p className="text-soft text-sm">A first-guess win is worth 6 points, a sixth-guess win 1.</p>
+      <p className="text-soft text-sm">These are {mode.name} scores; switch modes to see the other board. A first-guess win is worth 6 points, a sixth-guess win 1.</p>
       <button
         className="text-rail min-h-11 font-semibold underline"
         onClick={() => confirm('Leave this group on this device? You would need a new name to rejoin.') && onLeave()}
@@ -159,17 +168,18 @@ function Board({ member, todayScore, onLeave }: { member: Membership; todayScore
 }
 
 interface Props {
-  todayScore?: Score
+  mode: Mode
+  todayScore?: DayResult
   /** Group code from an invite link. */
   invite?: string
   onClose: () => void
 }
 
-export function LeaderboardModal({ todayScore, invite, onClose }: Props) {
+export function LeaderboardModal({ mode, todayScore, invite, onClose }: Props) {
   const [member, setMember] = useState(() => getMembership())
 
   return (
-    <Modal title="Friends" onClose={onClose}>
+    <Modal title={`Friends: ${mode.name}`} onClose={onClose}>
       {member && invite && invite !== member.code && (
         <p className="bg-page mb-4 rounded-md p-3">
           You're invited to group {invite}, but you're already in this one. Leave it first to switch.
@@ -178,6 +188,7 @@ export function LeaderboardModal({ todayScore, invite, onClose }: Props) {
       {member ? (
         <Board
           member={member}
+          mode={mode}
           todayScore={todayScore}
           onLeave={() => {
             remove('group')

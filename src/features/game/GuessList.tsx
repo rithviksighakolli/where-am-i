@@ -12,9 +12,9 @@ export function GuessList({ results }: { results: GuessResult[] }) {
   return (
     <ol aria-label="Your guesses" aria-live="polite" className="divide-line divide-y">
       {results.map((r) => (
-        <li key={r.city.id} className="flex items-center gap-3 py-2">
+        <li key={r.place.id} className="flex items-center gap-3 py-2">
           <span className={`size-4 shrink-0 rounded-sm ${SWATCH[r.heat]}`} />
-          <span className="min-w-0 flex-1 truncate text-lg font-semibold">{r.city.name}</span>
+          <span className="min-w-0 flex-1 truncate text-lg font-semibold">{r.place.name}</span>
           {r.heat === 'correct' ? (
             <span className="font-semibold">Correct</span>
           ) : (

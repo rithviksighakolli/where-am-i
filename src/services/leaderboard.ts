@@ -4,6 +4,7 @@
  *  - this browser only, so the feature can be tried without an account
  */
 import { puzzleNumber } from '../domain/daily'
+import type { ModeId } from '../domain/types'
 import { load, save } from './storage'
 
 export interface Membership {
@@ -23,6 +24,7 @@ export interface Row {
 }
 
 export interface Score {
+  mode: ModeId
   puzzle: number
   guesses: number | null
 }
@@ -31,7 +33,7 @@ interface Backend {
   createGroup(nickname: string): Promise<Membership>
   joinGroup(code: string, nickname: string): Promise<Membership>
   submit(member: Membership, score: Score): Promise<void>
-  rows(member: Membership): Promise<Row[]>
+  rows(member: Membership, mode: ModeId): Promise<Row[]>
 }
 
 const URL_ = import.meta.env.VITE_SUPABASE_URL as string | undefined
@@ -74,11 +76,13 @@ const supabase: Backend = {
   createGroup: (nickname) => rpc('create_group', { p_nickname: nickname }),
   joinGroup: (code, nickname) => rpc('join_group', { p_code: code, p_nickname: nickname }),
   submit: (m, s) =>
-    rpc('submit_score', { p_player: m.playerId, p_secret: m.secret, p_puzzle: s.puzzle, p_guesses: s.guesses }),
-  rows: (m) => rpc('get_leaderboard', { p_player: m.playerId, p_secret: m.secret }),
+    rpc('submit_score', { p_player: m.playerId, p_secret: m.secret, p_mode: s.mode, p_puzzle: s.puzzle, p_guesses: s.guesses }),
+  rows: (m, mode) => rpc('get_leaderboard', { p_player: m.playerId, p_secret: m.secret, p_mode: mode }),
 }
 
 const PREVIEW_ID = 'local'
+/** Scores saved before World mode existed have no mode. */
+const localScores = (mode: ModeId) => load<Score[]>('localScores', []).filter((s) => (s.mode ?? 'india') === mode)
 
 const thisDevice: Backend = {
   async createGroup(nickname) {
@@ -89,12 +93,12 @@ const thisDevice: Backend = {
     throw new Error('Joining needs the online leaderboard, which is not connected yet.')
   },
   async submit(_member, score) {
-    const scores = load<Score[]>('localScores', [])
-    if (!scores.some((s) => s.puzzle === score.puzzle)) save('localScores', [...scores, score])
+    if (localScores(score.mode).some((s) => s.puzzle === score.puzzle)) return
+    save('localScores', [...load<Score[]>('localScores', []), score])
   },
-  async rows(member) {
+  async rows(member, mode) {
     const today = puzzleNumber()
-    const scores = load<Score[]>('localScores', [])
+    const scores = localScores(mode)
     const week = scores
       .filter((s) => s.puzzle > today - 7 && s.guesses !== null)
       .reduce((sum, s) => sum + 7 - s.guesses!, 0)

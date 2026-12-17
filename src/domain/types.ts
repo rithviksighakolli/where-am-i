@@ -1,7 +1,14 @@
-export interface City {
+export type ModeId = 'india' | 'world'
+
+export type PlaceKind = 'city' | 'country' | 'landmark'
+
+/** Anything that can be guessed. Ids are unique across both modes. */
+export interface Place {
   id: string
+  kind: PlaceKind
   name: string
-  state: string
+  /** State for a city, continent for a country, country for a landmark. */
+  region: string
   aliases: string[]
   lat: number
   lon: number
@@ -9,9 +16,10 @@ export interface City {
 
 export interface Puzzle {
   id: string
-  /** Name in the regional script; empty when that is the same as Hindi. */
+  /** Name in the local language; empty when it looks the same as another name shown. */
   local: string
-  hindi: string
+  /** Name in Hindi, for Indian cities. */
+  hindi?: string
   /** Hardest first. Five, with the outline slotted in between, or six where there is no outline. */
   clues: string[]
   fact: string
@@ -20,8 +28,8 @@ export interface Puzzle {
 export type Point = [lon: number, lat: number]
 
 export interface Outline {
-  kind: 'city' | 'district'
-  ring: Point[]
+  kind: 'city' | 'district' | 'country'
+  rings: Point[][]
 }
 
 export type Clue = { type: 'text'; text: string } | { type: 'outline'; outline: Outline }
@@ -29,7 +37,7 @@ export type Clue = { type: 'text'; text: string } | { type: 'outline'; outline: 
 export type Status = 'playing' | 'won' | 'lost'
 
 export interface GuessResult {
-  city: City
+  place: Place
   km: number
   /** Arrow pointing from the guess towards the answer; empty when correct. */
   arrow: string

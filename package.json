@@ -1,9 +1,9 @@
 {
-  "name": "map-guess-india",
-  "version": "0.1.0",
+  "name": "where-am-i",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "A daily puzzle: guess the Indian city from clues, distance and direction.",
+  "description": "A daily puzzle: guess the Indian city, country or landmark from clues, distance and direction.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

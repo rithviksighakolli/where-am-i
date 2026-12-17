@@ -1,13 +1,14 @@
 import { Modal } from '../../components/Modal'
+import type { Mode } from '../../domain/modes'
 import { computeStats, type DayResult } from '../../domain/stats'
 
-export function StatsModal({ history, today, onClose }: { history: DayResult[]; today: number; onClose: () => void }) {
+export function StatsModal({ mode, history, today, onClose }: { mode: Mode; history: DayResult[]; today: number; onClose: () => void }) {
   const stats = computeStats(history, today)
   const most = Math.max(1, ...stats.distribution)
   const todays = history.find((d) => d.puzzle === today)?.guesses
 
   return (
-    <Modal title="Your stats" onClose={onClose}>
+    <Modal title={`Your ${mode.name} stats`} onClose={onClose}>
       <dl className="mb-6 grid grid-cols-4 gap-2 text-center">
         {(
           [

@@ -29,9 +29,9 @@ export default defineConfig({
       workbox: {
         globIgnores: ['preview.png'], globPatterns: ['**/*.{js,css,html,woff2,png,svg}'] },
       manifest: {
-        name: 'Map Guess India',
-        short_name: 'Map Guess',
-        description: 'A daily puzzle: guess the Indian city.',
+        name: 'Where Am I',
+        short_name: 'Where Am I',
+        description: 'A daily puzzle: guess the Indian city, country or famous landmark.',
         theme_color: '#ffc91f',
         background_color: '#eef2f6',
         display: 'standalone',

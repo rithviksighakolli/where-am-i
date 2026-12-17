@@ -16,6 +16,14 @@
   --land: light-dark(#d5dfe9, #2a3b4d);
 }
 
+/* Set by the light/dark button; without it the page follows the device. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 @theme inline {
   --font-sans: 'Mukta', system-ui, sans-serif;
   --color-page: var(--page);

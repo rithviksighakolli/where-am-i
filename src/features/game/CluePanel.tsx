@@ -31,7 +31,7 @@ export function CluePanel({ clues, unlocked }: { clues: Clue[]; unlocked: number
         ) : (
           <div className="w-full">
             <p className="text-soft mb-2">
-              {clue.outline.kind === 'city' ? 'This is my outline on the map.' : 'This is the outline of my district.'}
+              {clue.outline.kind === 'district' ? 'This is the outline of my district.' : 'This is my outline on the map.'}
             </p>
             <OutlineShape outline={clue.outline} />
           </div>

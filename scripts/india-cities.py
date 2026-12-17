@@ -1,13 +1,13 @@
-"""Build the list of guessable cities, with GeoNames coordinates -> src/data/cities.json
+"""Build the list of guessable cities, with GeoNames coordinates -> src/data/india/cities.json
 
-Usage: python3 scripts/build-cities.py path/to/cities15000.txt
+Usage: python3 scripts/india-cities.py path/to/cities15000.txt
 Source: https://download.geonames.org/export/dump/cities15000.zip (CC BY 4.0)
 
 To add a city, add "Name=Alias=Alias" under its state and run this again.
 """
 import json, pathlib, re, sys
 
-OUT = pathlib.Path(__file__).parent.parent / "src/data/cities.json"
+OUT = pathlib.Path(__file__).parent.parent / "src/data/india/cities.json"
 STATES = {
     ("01", "Andaman and Nicobar Islands"): "Sri Vijaya Puram=Port Blair",
     ("02", "Andhra Pradesh"): "Visakhapatnam=Vizag=Waltair, Vijayawada=Bezawada, Guntur, Nellore, Kurnool, Tirupati, Rajahmundry=Rajamahendravaram, Kakinada, Anantapur",
@@ -59,7 +59,7 @@ for (code, state), names in STATES.items():
             continue
         best = max(strong or weak, key=lambda r: int(r[14]))
         slug = re.sub(r"[^a-z]+", "-", name.lower())
-        cities.append({"id": slug, "name": name, "state": state, "aliases": aliases,
+        cities.append({"id": slug, "name": name, "region": state, "aliases": aliases,
                        "lat": round(float(best[4]), 3), "lon": round(float(best[5]), 3)})
 cities.sort(key=lambda c: c["name"])
 OUT.write_text("[\n" + ",\n".join("  " + json.dumps(c, ensure_ascii=False) for c in cities) + "\n]\n")

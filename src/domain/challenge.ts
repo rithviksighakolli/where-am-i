@@ -1,11 +1,12 @@
-import { getPuzzle } from './cities'
+import { getPuzzle } from './places'
+import type { ModeId } from './types'
 
-/** Lightly scrambles the city so the link does not give it away at a glance. It is not secret. */
-export function encodeChallenge(cityId: string): string {
-  return btoa([...cityId].reverse().join('') + '~mgi').replaceAll('=', '').replaceAll('+', '-').replaceAll('/', '_')
+/** Lightly scrambles the place so the link does not give it away at a glance. It is not secret. */
+export function encodeChallenge(placeId: string): string {
+  return btoa([...placeId].reverse().join('') + '~mgi').replaceAll('=', '').replaceAll('+', '-').replaceAll('/', '_')
 }
 
-/** City id inside a challenge code, or null if the code is not valid. */
+/** Place id inside a challenge code, or null if the code is not valid. */
 export function decodeChallenge(code: string): string | null {
   try {
     const raw = atob(code.replaceAll('-', '+').replaceAll('_', '/'))
@@ -17,10 +18,12 @@ export function decodeChallenge(code: string): string | null {
   }
 }
 
-export function challengeUrl(cityId: string, base = appUrl()): string {
-  return `${base}#/c/${encodeChallenge(cityId)}`
+export function challengeUrl(placeId: string, base = appUrl()): string {
+  return `${base}#/c/${encodeChallenge(placeId)}`
 }
 
 export const inviteUrl = (groupCode: string) => `${appUrl()}#/join/${groupCode}`
 
 export const appUrl = () => location.origin + location.pathname
+
+export const modeUrl = (mode: ModeId) => `${appUrl()}#/${mode}`

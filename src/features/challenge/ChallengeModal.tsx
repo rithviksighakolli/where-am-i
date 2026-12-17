@@ -2,25 +2,33 @@ import { useState } from 'react'
 import { Modal } from '../../components/Modal'
 import { ShareButton } from '../../components/ShareButton'
 import { challengeUrl } from '../../domain/challenge'
-import { PUZZLES, getCity } from '../../domain/cities'
+import type { Mode } from '../../domain/modes'
+import { PLURAL, getPlace } from '../../domain/places'
 
-const OPTIONS = PUZZLES.map((p) => getCity(p.id)!).sort((a, b) => a.name.localeCompare(b.name))
-
-export function ChallengeModal({ onClose }: { onClose: () => void }) {
-  const [id, setId] = useState(OPTIONS[0]!.id)
+export function ChallengeModal({ mode, onClose }: { mode: Mode; onClose: () => void }) {
+  const options = mode.puzzles.map((p) => getPlace(p.id)!).sort((a, b) => a.name.localeCompare(b.name))
+  const kinds = [...new Set(options.map((p) => p.kind))].sort()
+  const [id, setId] = useState(options[0]!.id)
+  const kind = getPlace(id)!.kind
   const url = challengeUrl(id)
 
   return (
     <Modal title="Challenge a friend" onClose={onClose}>
       <div className="space-y-4">
-        <p className="text-lg leading-snug">Pick a city and send the link. Your friend gets the same clues and six guesses.</p>
+        <p className="text-lg leading-snug">Pick a {mode.noun} and send the link. Your friend gets the same clues and six guesses.</p>
         <label className="block">
-          <span className="mb-1 block font-semibold">City to guess</span>
+          <span className="mb-1 block font-semibold"><span className="capitalize">{mode.noun}</span> to guess</span>
           <select className="field" value={id} onChange={(e) => setId(e.target.value)}>
-            {OPTIONS.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
+            {kinds.map((k) => (
+              <optgroup key={k} label={PLURAL[k][0]!.toUpperCase() + PLURAL[k].slice(1)}>
+                {options
+                  .filter((p) => p.kind === k)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -28,7 +36,7 @@ export function ChallengeModal({ onClose }: { onClose: () => void }) {
         <ShareButton
           className="btn-main w-full"
           label="Share challenge"
-          text={`Can you guess the Indian city I picked? Six tries.\n${url}`}
+          text={`Can you guess the ${mode.id === 'india' ? 'Indian ' : ''}${kind} I picked? Six tries.\n${url}`}
         />
       </div>
     </Modal>

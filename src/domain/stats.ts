@@ -2,7 +2,7 @@ import { MAX_GUESSES } from './game'
 
 export interface DayResult {
   puzzle: number
-  /** Guesses used, or null when the city was not found. */
+  /** Guesses used, or null when the place was not found. */
   guesses: number | null
 }
 
