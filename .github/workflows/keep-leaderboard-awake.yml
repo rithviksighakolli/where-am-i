@@ -1,0 +1,19 @@
+# Free Supabase projects pause after a week without activity. Two small requests a week prevent that.
+name: Keep leaderboard awake
+
+on:
+  schedule:
+    - cron: '30 3 * * 1,4'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.VITE_SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --retry 3 -X POST "$URL/rest/v1/rpc/current_puzzle" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_KEY }}

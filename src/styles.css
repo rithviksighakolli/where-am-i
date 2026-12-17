@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+@import '@fontsource/mukta/latin-400.css';
+@import '@fontsource/mukta/latin-600.css';
+@import '@fontsource/mukta/latin-800.css';
+@import '@fontsource/mukta/devanagari-800.css';
+
+/* Colours follow Indian railway signage: yellow nameboards, black lettering, coach blue. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#eef2f6, #0e1620);
+  --card: light-dark(#ffffff, #182431);
+  --line: light-dark(#cfd8e2, #2f3f50);
+  --ink: light-dark(#14202e, #edf2f7);
+  --soft: light-dark(#51606f, #a3b2c1);
+  --rail: light-dark(#1d4f8f, #8bb8ee);
+  --land: light-dark(#d5dfe9, #2a3b4d);
+}
+
+@theme inline {
+  --font-sans: 'Mukta', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-rail: var(--rail);
+  --color-land: var(--land);
+  --color-board: #ffc91f;
+  --color-tar: #14202e;
+  --color-correct: #1f9d55;
+  --color-near: #f2c200;
+  --color-warm: #ef7d1a;
+  --color-far: #d63c3c;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans antialiased;
+    min-height: 100dvh;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--rail);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn,
+  .btn-main,
+  .btn-plain {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold transition-colors disabled:opacity-50;
+  }
+  .btn-main {
+    @apply bg-board text-tar hover:bg-[#f0b800];
+  }
+  .btn-plain {
+    @apply border-line bg-card hover:border-rail border;
+  }
+  .field {
+    @apply border-line bg-card placeholder:text-soft min-h-12 w-full rounded-md border-2 px-3 text-lg;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(8 14 22 / 0.6);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+.pop {
+  animation: pop 0.3s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}
