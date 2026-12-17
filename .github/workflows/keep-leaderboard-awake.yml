@@ -13,7 +13,8 @@ jobs:
     if: vars.VITE_SUPABASE_URL != ''
     runs-on: ubuntu-latest
     steps:
-      - run: curl --fail --silent --show-error --retry 3 -X POST "$URL/rest/v1/rpc/current_puzzle" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+      - run: |
+          curl --fail --silent --show-error --retry 3 -X POST "$URL/rest/v1/rpc/current_puzzle" -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
         env:
           URL: ${{ vars.VITE_SUPABASE_URL }}
           KEY: ${{ vars.VITE_SUPABASE_KEY }}

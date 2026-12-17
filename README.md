@@ -1,5 +1,7 @@
 # Map Guess India
 
+**Play it: https://rithviksighakolli.github.io/map-guess-india/**
+
 One mystery Indian city a day. Six guesses. Each wrong guess tells you how far away you are and which way to go, and unlocks an easier clue.
 
 - **Daily city:** the same for everyone, changing at midnight in India
